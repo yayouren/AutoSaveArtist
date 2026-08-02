@@ -40,8 +40,8 @@ DEFAULT_CONFIG = {
         {"name": "SAI",       "process": "sai.exe",                 "shortcut": "ctrl+s", "enabled": True},
         {"name": "SAI2",      "process": "sai2.exe",                "shortcut": "ctrl+s", "enabled": True},
         {"name": "Photoshop", "process": "Photoshop.exe",           "shortcut": "ctrl+s", "enabled": True},
-        {"name": "CSP",       "process": "CLIP STUDIO PAINT.exe",   "shortcut": "ctrl+s", "enabled": True},
-        {"name": "优动漫",    "process": "CLIPStudioPaint.exe",     "shortcut": "ctrl+s", "enabled": True},
+        {"name": "CSP",       "process": "CLIPStudioPaint.exe",       "shortcut": "ctrl+s", "enabled": True},
+        {"name": "优动漫",    "process": "UDMPaintPro.exe",           "shortcut": "ctrl+s", "enabled": True},
     ]
 }
 
@@ -410,13 +410,13 @@ class AddAppDialog(ctk.CTkToplevel):
         self.shortcut = "ctrl+s"
 
         self.title("添加软件")
-        self.geometry("340x250")
+        self.geometry("340x320")
         self.resizable(False, False)
         self.grab_set()
 
         self.update_idletasks()
         px = parent.winfo_rootx() + (parent.winfo_width() - 340) // 2
-        py = parent.winfo_rooty() + (parent.winfo_height() - 250) // 2
+        py = parent.winfo_rooty() + (parent.winfo_height() - 320) // 2
         self.geometry(f"+{px}+{py}")
 
         ctk.CTkLabel(self, text="软件名称", font=("SimHei",12)).pack(pady=(15, 0))
@@ -438,10 +438,14 @@ class AddAppDialog(ctk.CTkToplevel):
         ctk.CTkButton(btn_frame, text="取消", width=90, fg_color="gray",
                        font=("SimHei", 11),
                        command=self.destroy).pack(side="left", padx=5)
-        ctk.CTkButton(btn_frame, text="添加", width=90,
+        ctk.CTkButton(btn_frame, text="确认保存", width=90,
                        font=("SimHei", 11),
                        command=self._confirm).pack(side="left", padx=5)
         self.name_entry.focus()
+
+        # 状态提示
+        self.status_label = ctk.CTkLabel(self, text="", font=("SimHei", 11), text_color="#4caf50")
+        self.status_label.pack(pady=(0, 5))
 
     def _pick_shortcut(self):
         def on_result(result):
@@ -456,6 +460,7 @@ class AddAppDialog(ctk.CTkToplevel):
         name = self.name_entry.get().strip()
         proc = self.proc_entry.get().strip()
         if not name or not proc:
+            self.status_label.configure(text="请填写软件名称和进程名", text_color="#f44336")
             return
         self.callback({
             "name": name,
@@ -463,7 +468,8 @@ class AddAppDialog(ctk.CTkToplevel):
             "shortcut": self.shortcut,
             "enabled": True
         })
-        self.destroy()
+        self.status_label.configure(text="✓ 已保存", text_color="#4caf50")
+        self.after(800, self.destroy)
 
 
 # ===================== 软件列表行 =====================
